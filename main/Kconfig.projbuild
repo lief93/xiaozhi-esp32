@@ -6,6 +6,33 @@ config OTA_URL
     help
         The application will access this URL to check for new firmwares and server address.
 
+config WEBSOCKET_URL
+    string "Default WebSocket URL (optional)"
+    default ""
+    help
+        If set, this URL is used when no websocket.url is present in NVS settings.
+        Example: ws://host:port/xiaozhi/v1/
+
+config WEBSOCKET_TOKEN
+    string "Default WebSocket Token (optional)"
+    default ""
+    help
+        Optional token for Authorization header. Leave empty for no auth header.
+
+config WEBSOCKET_VERSION
+    int "Default WebSocket Protocol Version (0 = default)"
+    default 0
+    range 0 3
+    help
+        Optional binary protocol version override. 0 means use the built-in default (currently 1).
+
+config FORCE_WEBSOCKET_PROTOCOL
+    bool "Force WebSocket protocol (ignore MQTT config)"
+    default n
+    help
+        Always use WebSocket protocol, even if the OTA config includes an MQTT section.
+        Useful for demos with a fixed WebSocket backend.
+
 choice
     prompt "Flash Assets"
     default FLASH_DEFAULT_ASSETS
@@ -639,6 +666,22 @@ config SEND_WAKE_WORD_DATA
     depends on USE_AFE_WAKE_WORD || USE_CUSTOM_WAKE_WORD
     help
         Send wake word data to the server as the first message of the conversation and wait for response
+
+config AUTO_START_LISTENING
+    bool "Auto start listening after activation"
+    default n
+    help
+        Automatically open the audio channel and enter listening state once activation completes.
+        This effectively enables always-on uplink streaming without requiring a wake word/button.
+        Warning: this increases bandwidth/power usage and may have privacy implications.
+
+config AUTO_START_LISTENING_DELAY_MS
+    int "Auto start listening delay (ms)"
+    default 1500
+    range 0 60000
+    depends on AUTO_START_LISTENING
+    help
+        Delay before auto starting listening, to avoid cutting off startup sounds/UI.
 
 config USE_AUDIO_PROCESSOR
     bool "Enable Audio Noise Reduction"

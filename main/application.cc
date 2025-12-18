@@ -310,6 +310,16 @@ void Application::HandleActivationDoneEvent() {
     // Play the success sound to indicate the device is ready
     audio_service_.PlaySound(Lang::Sounds::OGG_SUCCESS);
 
+#if CONFIG_AUTO_START_LISTENING
+    // Auto-enter listening after activation completes (similar to pressing the chat toggle once).
+    xTaskCreate([](void* arg) {
+        auto* app = static_cast<Application*>(arg);
+        vTaskDelay(pdMS_TO_TICKS(CONFIG_AUTO_START_LISTENING_DELAY_MS));
+        app->ToggleChatState();
+        vTaskDelete(NULL);
+    }, "auto_listen", 2048, this, 1, nullptr);
+#endif
+
     // Release OTA object after activation is complete
     ota_.reset();
     auto& board = Board::GetInstance();
@@ -473,7 +483,9 @@ void Application::InitializeProtocol() {
 
     display->SetStatus(Lang::Strings::LOADING_PROTOCOL);
 
-    if (ota_->HasMqttConfig()) {
+    if (CONFIG_FORCE_WEBSOCKET_PROTOCOL) {
+        protocol_ = std::make_unique<WebsocketProtocol>();
+    } else if (ota_->HasMqttConfig()) {
         protocol_ = std::make_unique<MqttProtocol>();
     } else if (ota_->HasWebsocketConfig()) {
         protocol_ = std::make_unique<WebsocketProtocol>();
@@ -1052,4 +1064,3 @@ void Application::ResetProtocol() {
         protocol_.reset();
     });
 }
-

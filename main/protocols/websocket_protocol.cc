@@ -84,6 +84,15 @@ bool WebsocketProtocol::OpenAudioChannel() {
     std::string url = settings.GetString("url");
     std::string token = settings.GetString("token");
     int version = settings.GetInt("version");
+    if (url.empty()) {
+        url = CONFIG_WEBSOCKET_URL;
+    }
+    if (token.empty()) {
+        token = CONFIG_WEBSOCKET_TOKEN;
+    }
+    if (version == 0) {
+        version = CONFIG_WEBSOCKET_VERSION;
+    }
     if (version != 0) {
         version_ = version;
     }
@@ -94,6 +103,11 @@ bool WebsocketProtocol::OpenAudioChannel() {
     websocket_ = network->CreateWebSocket(1);
     if (websocket_ == nullptr) {
         ESP_LOGE(TAG, "Failed to create websocket");
+        return false;
+    }
+
+    if (url.empty()) {
+        ESP_LOGE(TAG, "WebSocket URL is not set");
         return false;
     }
 
